@@ -305,7 +305,10 @@ export class AppUI {
     const free = a.camView === 'free';
     this.freeBtn.classList.toggle('on', free);
     this.freeBtn.setAttribute('aria-pressed', String(free));
-    this.resetBtn.hidden = !free;
+    // reserve Reset's place (visibility, not display) so Free stays put; a second tap on the same spot exits
+    this.resetBtn.classList.toggle('is-reserved', !free);
+    this.resetBtn.setAttribute('aria-hidden', String(!free));
+    this.resetBtn.tabIndex = free ? 0 : -1;
     for (const b of this.stepBtns) b.disabled = free;
     const name = a.shotName();
     if (this.shotLabel.textContent !== name) {
@@ -518,6 +521,11 @@ export class AppUI {
       if (this.library.isOpen) return; // the library takes the keyboard while it is open
       // a held F or 5 auto-repeats: ignore those, or free mode flickers in and out (WASD may repeat as usual)
       if (isFreeToggleRepeat(e)) {
+        e.preventDefault();
+        return;
+      }
+      // a fly key still held after leaving free mode: swallow it until keyup, so its shortcut does not fire (FC-BUG-002)
+      if (a.freeInput.isSuppressed(e.code)) {
         e.preventDefault();
         return;
       }
