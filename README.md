@@ -1,3 +1,11 @@
+# Aurel — the mechanical pianist
+
+Aurel is this fork’s virtual pianist: articulated hands in deep teal ceramic and warm brass, with luminous joints that respond to each strike. Choose a piece from the library, bring your own MIDI file, or play live and let Aurel follow. The original project and its documentation are retained below.
+
+Based on [Mechanical Pianist](https://github.com/ofekko/mechanical-pianist), a working copy of the original project by csimpkins22.
+
+---
+
 ![Robotic hands playing an upright piano](docs/images/mechanical-pianist-header.jpg)
 
 # The Mechanical Pianist
