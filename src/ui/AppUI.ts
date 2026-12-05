@@ -384,7 +384,7 @@ export class AppUI {
     if (this.title.dataset.key === key) return;
     this.title.dataset.key = key;
     this.title.classList.toggle('busy', !!ld);
-    this.title.innerHTML = `<div class="eyebrow">${escapeHtml(p.artist)}${year ? ` · ${year}` : ''}</div><button class="name" title="Choose another piece (O)">${escapeHtml(p.title)}<span class="chev" aria-hidden="true">${svg('<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>', 18)}</span></button>${
+    this.title.innerHTML = `<div class="eyebrow">Aurel · ${escapeHtml(p.artist)}${year ? ` · ${year}` : ''}</div><button class="name" title="Choose another piece (O)">${escapeHtml(p.title)}<span class="chev" aria-hidden="true">${svg('<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>', 18)}</span></button>${
       approx ? `<div class="note">${approx} note${approx === 1 ? '' : 's'} approximated (beyond the robot's reach)</div>` : ''
     }${next}`;
     (this.title.querySelector('.name') as HTMLButtonElement).onclick = () => this.library.toggle(true);

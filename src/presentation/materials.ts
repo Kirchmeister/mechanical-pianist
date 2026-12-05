@@ -87,9 +87,9 @@ function makeLabel(): THREE.Texture {
     g.strokeRect(8, 10, 496, 124);
     g.font = '600 38px Inter, Helvetica, Arial, sans-serif';
     g.textBaseline = 'middle';
-    g.fillText('VEY AUTOMATA', 26, 48);
+    g.fillText('AUREL AUTOMATA', 26, 48);
     g.font = '500 25px Inter, Helvetica, Arial, sans-serif';
-    g.fillText(`MP-7 ${side}   SN 0472-${side}   24 V`, 26, 100);
+    g.fillText(`AUREL 01 ${side}   PIANIST`, 26, 100);
     g.beginPath();
     g.moveTo(440, 30);
     g.lineTo(474, 88);
@@ -112,13 +112,13 @@ export function createPalette(): Palette {
 
   const shell = patch(
     new THREE.MeshPhysicalMaterial({
-      color: 0xefebe4,
+      color: 0x315a5a,
       roughness: 0.34,
       clearcoat: 0.75,
       clearcoatRoughness: 0.12,
       sheen: 0.25,
       sheenRoughness: 0.6,
-      sheenColor: new THREE.Color(0xfff4e6),
+      sheenColor: new THREE.Color(0x9cc8bd),
     }),
     {
       masks: true,
@@ -143,7 +143,7 @@ export function createPalette(): Palette {
           if (vMirror > 0.5) luv.x = 1.0 - luv.x;
           if (vONormal.y > 0.6 && luv.x > 0.0 && luv.x < 1.0 && luv.y > 0.0 && luv.y < 1.0) {
             mpInk = texture2D(uLabel, vec2(luv.x, luv.y * 0.5 + (vMirror > 0.5 ? 0.0 : 0.5))).a;
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.175, 0.18), mpInk * 0.72);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.64, 0.40), mpInk * 0.86);
           }
         }
       }`,
@@ -154,14 +154,14 @@ export function createPalette(): Palette {
       bounce: 0.5,
     },
   );
-  const shellInner = patch(new THREE.MeshStandardMaterial({ color: 0x8d8984, roughness: 0.6 }), { masks: true, afterAO: MASK_AO(0.9), beforeOpaque: ARM_FADE, bounce: 0.5 });
-  const chrome = patch(new THREE.MeshPhysicalMaterial({ color: 0xf4f5f7, metalness: 1, roughness: 0.065 }), {
+  const shellInner = patch(new THREE.MeshStandardMaterial({ color: 0x263e3c, roughness: 0.6 }), { masks: true, afterAO: MASK_AO(0.9), beforeOpaque: ARM_FADE, bounce: 0.5 });
+  const chrome = patch(new THREE.MeshPhysicalMaterial({ color: 0xd5ad6a, metalness: 1, roughness: 0.15 }), {
     masks: true,
     afterRough: /* glsl */ `roughnessFactor += vMask.b * 0.15;`,
     afterAO: MASK_AO(0.7),
     beforeOpaque: ARM_FADE,
   });
-  const steel = patch(new THREE.MeshPhysicalMaterial({ color: 0xb4b9c0, metalness: 1, roughness: 0.27 }), {
+  const steel = patch(new THREE.MeshPhysicalMaterial({ color: 0xa78455, metalness: 1, roughness: 0.27 }), {
     masks: true,
     // brushed: anisotropic-looking streaks along the part
     afterRough: /* glsl */ `roughnessFactor = clamp(roughnessFactor + (mpNoise(vec3(vOPos.x * 4000.0, vOPos.y * 4000.0, vOPos.z * 60.0)) - 0.5) * 0.18, 0.08, 0.6);`,

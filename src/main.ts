@@ -4,7 +4,7 @@ import { AppUI } from './ui/AppUI';
 
 const loader = document.createElement('div');
 loader.className = 'loader';
-loader.innerHTML = `<div class="inner"><div class="eyebrow">A performance in real time</div><h1>The Mechanical Pianist</h1><div class="bar-out"><div class="bar-in"></div></div><div class="label"></div></div>`;
+loader.innerHTML = `<div class="inner"><div class="eyebrow">A mechanical pianist</div><h1>Aurel</h1><div class="bar-out"><div class="bar-in"></div></div><div class="label"></div></div>`;
 document.body.appendChild(loader);
 const barIn = loader.querySelector('.bar-in') as HTMLDivElement;
 const label = loader.querySelector('.label') as HTMLDivElement;
