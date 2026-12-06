@@ -9,6 +9,7 @@ import type { FrameState } from '../performance/PerformanceTimeline';
 import type { CameraState } from './CinematicCamera';
 import { Environment, DEFAULT_LIGHTS, WINDOW, WINDOW_BARS, type LightSettings } from './Environment';
 import { HandRig } from './HandRig';
+import { CatPianist } from './CatPianist';
 import { MIRROR_UNIFORMS, applyPalette, createPalette, type Palette } from './materials';
 import { SHARED_UNIFORMS as SHARED } from './shaderPatch';
 import { LightProbeGenerator } from 'three/addons/lights/LightProbeGenerator.js';
@@ -123,6 +124,7 @@ export class SceneRenderer {
   readonly env: Environment;
   piano!: PianoModel;
   hands!: Record<Hand, HandRig>;
+  private cat = new CatPianist();
   private effort: Record<Hand, number[]> = { L: [0, 0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0, 0] };
   readonly post: PostPipeline;
   look: Look = { ...DEFAULT_LOOK };
@@ -222,9 +224,10 @@ export class SceneRenderer {
     this.piano = new PianoModel(pianoCase, this.palette);
     this.scene.add(this.piano.root);
     this.hands = { L: new HandRig(hand, 'L', this.palette.glow), R: new HandRig(hand, 'R', this.palette.glow) };
-    this.scene.add(this.hands.L.root, this.hands.R.root);
+    // Keep the rigs to evaluate poses, but render the cat instead of robot meshes.
+    this.scene.add(this.cat.root);
     this.moving = [];
-    for (const root of [this.hands.L.root, this.hands.R.root, ...this.piano.pivots])
+    for (const root of [this.cat.root, ...this.piano.pivots])
       root.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) this.moving.push(o);
       });
@@ -279,16 +282,15 @@ export class SceneRenderer {
     cam.position.set(0, 0.07, 0.04);
     const was = this.open;
     if (open !== was) this.applyOpen(open);
-    this.hands.L.root.visible = false;
-    this.hands.R.root.visible = false;
+    const catVisible = this.cat.root.visible;
+    this.cat.root.visible = false;
     const mirrorOn = MIRROR_UNIFORMS.uMirrorOn.value;
     MIRROR_UNIFORMS.uMirrorOn.value = 0;
     this.scene.add(cam);
     this.captureCube(cam);
     this.scene.remove(cam);
     MIRROR_UNIFORMS.uMirrorOn.value = mirrorOn;
-    this.hands.L.root.visible = true;
-    this.hands.R.root.visible = true;
+    this.cat.root.visible = catVisible;
     if (open !== was) this.applyOpen(was);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const tex = pmrem.fromCubemap(rt.texture).texture;
@@ -345,7 +347,7 @@ export class SceneRenderer {
           if (open !== was) this.applyOpen(open);
           for (let k = 0; k < shared.length; k++) shared[k].copy(into[k]);
         }
-        const hidden = [this.hands.L.root, this.hands.R.root, this.env.dust, this.debugLayer].filter((o) => o.visible);
+        const hidden = [this.cat.root, this.env.dust, this.debugLayer].filter((o) => o.visible);
         for (const o of hidden) o.visible = false;
         const mirrorOn = MIRROR_UNIFORMS.uMirrorOn.value;
         MIRROR_UNIFORMS.uMirrorOn.value = 0;
@@ -480,6 +482,7 @@ export class SceneRenderer {
     this.piano.setKeys(frame.keys);
     this.hands.L.apply(frame.hands.L);
     this.hands.R.apply(frame.hands.R);
+    this.cat.update(frame.hands.L, frame.hands.R);
     if (this.open && this.interior) {
       this.interior.update(frame);
       this.interior.keepPrevious();
@@ -569,6 +572,7 @@ export class SceneRenderer {
     this.piano.setKeys(frame.keys);
     this.hands.L.apply(frame.hands.L);
     this.hands.R.apply(frame.hands.R);
+    this.cat.update(frame.hands.L, frame.hands.R);
     this.effort = frame.effort;
     // fingertips feed the contact shadows on the keys
     const tips = SHARED_UNIFORMS.uFingertips.value;

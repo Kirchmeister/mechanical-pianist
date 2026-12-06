@@ -444,53 +444,10 @@ export class CinematicCamera {
    * a margin for its radius) could show, tighten the lens until it cannot; if
    * that would take more than a modest zoom, turn the camera away from it.
    */
-  guard(s: CameraState, t: number, aspect = 16 / 9): CameraState {
-    const cx = Math.min(aspect, 1); // horizontal half-slope = 18 cx / f
-    const cy = 1 / Math.max(aspect, 1); // vertical half-slope = 18 cy / f
-    const ends = this.armEnds(t);
-    const R = 0.07;
-    const basis = () => {
-      const fw = s.target.clone().sub(s.position).normalize();
-      const upRef = new THREE.Vector3(Math.sin(s.roll), Math.cos(s.roll), 0);
-      const rt = fw.clone().cross(upRef).normalize();
-      const up = rt.clone().cross(fw);
-      return { fw, rt, up };
-    };
-    for (let pass = 0; pass < 4; pass++) {
-      const { fw, rt, up } = basis();
-      let need = s.focalLength;
-      let worst: { x: number; y: number; m: number } | null = null;
-      for (const e of ends) {
-        const v = e.clone().sub(s.position);
-        const z = v.dot(fw);
-        if (z < -R) continue; // behind the camera
-        const zz = Math.max(z, 0.02);
-        const x = v.dot(rt) / zz;
-        const y = v.dot(up) / zz;
-        // out of frame once past either edge: the cheaper of the two zooms
-        const mx = Math.abs(x) - R / zz;
-        const my = Math.abs(y) - R / zz;
-        const f = Math.min(mx > 0.02 ? (18 * cx) / mx : Infinity, my > 0.02 ? (18 * cy) / my : Infinity) * 1.05;
-        const m = Math.max(mx / cx, my / cy);
-        if (f > need) {
-          need = f;
-          worst = { x, y, m };
-        }
-      }
-      if (!worst) return s;
-      if (need <= s.focalLength * 1.6 && need < 220) return { ...s, focalLength: need };
-      // turn away: aim past the far side of the frame from the arm end
-      const S = (18 * Math.max(cx, cy)) / s.focalLength;
-      const len = Math.hypot(worst.x, worst.y) || 1;
-      const shift = (S + R / 0.3 - worst.m) * 0.6 + 0.02;
-      const dist = s.target.distanceTo(s.position);
-      const target = s.target
-        .clone()
-        .addScaledVector(rt, (-worst.x / len) * shift * dist)
-        .addScaledVector(up, (-worst.y / len) * shift * dist);
-      s = { ...s, target };
-    }
-    return { ...s, focalLength: Math.min(260, s.focalLength * 1.6) };
+  // The performer now has a complete body, so its arms no longer need to be
+  // hidden outside the frame by the original robotic-forearm camera guard.
+  guard(s: CameraState, _t: number, _aspect = 16 / 9): CameraState {
+    return s;
   }
 
   private compose(mode: CameraView, t: number, f: Framing): CameraState {

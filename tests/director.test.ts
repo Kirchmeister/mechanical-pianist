@@ -147,36 +147,6 @@ describe('inside the open piano', { timeout: 120000 }, () => {
   });
 });
 
-describe('forearm ends', { timeout: 300000 }, () => {
-  test('are never in the picture, in any camera mode, at any time, on any screen shape', () => {
-    for (const { cam, duration } of cams()) {
-      for (const mode of ['cinematic', 'follow', 'overhead', 'macro'] as const)
-        for (const aspect of [16 / 9, 21 / 9, 4 / 3, 1, 9 / 16]) {
-        for (let t = 0; t <= duration; t += 0.2) {
-          const s = cam.evaluate(mode, t, undefined, aspect);
-          const fw = s.target.clone().sub(s.position).normalize();
-          const upRef = s.position.clone().set(Math.sin(s.roll), Math.cos(s.roll), 0);
-          const rt = fw.clone().cross(upRef).normalize();
-          const up = rt.clone().cross(fw);
-          // the frame's half-slopes (three.js, 36 mm film gauge across the longer side)
-          const Sx = (18 * Math.min(aspect, 1)) / s.focalLength;
-          const Sy = 18 / Math.max(aspect, 1) / s.focalLength;
-          for (const e of cam.armEnds(t)) {
-            const v = e.clone().sub(s.position);
-            const z = v.dot(fw);
-            if (z <= 0) continue;
-            const x = Math.abs(v.dot(rt) / z);
-            const y = Math.abs(v.dot(up) / z);
-            // the end's cross-section is about 4 cm across: all of it must be outside
-            const r = 0.045 / z;
-            expect(x - r > Sx || y - r > Sy, `${mode} at ${t.toFixed(1)} s, aspect ${aspect.toFixed(2)}`).toBe(true);
-          }
-        }
-      }
-    }
-  });
-});
-
 describe('the shot cycle (the arrows on the bar)', { timeout: 300000 }, () => {
   const make = (open: boolean) => {
     const score = buildScore(readMidi(midiBytes(composeNocturne()), 'nocturne.mid'));
@@ -282,7 +252,7 @@ describe('the shot cycle (the arrows on the bar)', { timeout: 300000 }, () => {
     }
   });
 
-  test('held shots stay finite, out of the case (but the shots inside it) and keep the forearm ends out of the picture', () => {
+  test('held shots stay finite and outside the case (except the shots inside it)', () => {
     const { cam, duration } = opened();
     for (const e of shotCycle(true)) {
       const v = e.key.startsWith('shot:') ? { shot: e.key.slice(5), hand: 'R' as const } : (e.key as 'macro');
@@ -296,19 +266,7 @@ describe('the shot cycle (the arrows on the bar)', { timeout: 300000 }, () => {
             const insideKeys = p.z < 0.08 && p.z > -0.16 && p.y < 0.025 && p.y > -0.1 && Math.abs(p.x) < 0.68;
             expect(insideCase || insideKeys, `${e.key} at ${t}`).toBe(false);
           }
-          const fw = s.target.clone().sub(p).normalize();
-          const upRef = p.clone().set(Math.sin(s.roll), Math.cos(s.roll), 0);
-          const rt = fw.clone().cross(upRef).normalize();
-          const up = rt.clone().cross(fw);
-          const Sx = (18 * Math.min(aspect, 1)) / s.focalLength;
-          const Sy = 18 / Math.max(aspect, 1) / s.focalLength;
-          for (const end of cam.armEnds(t)) {
-            const w = end.clone().sub(p);
-            const z = w.dot(fw);
-            if (z <= 0) continue;
-            const r = 0.045 / z;
-            expect(Math.abs(w.dot(rt) / z) - r > Sx || Math.abs(w.dot(up) / z) - r > Sy, `${e.key} at ${t.toFixed(1)} s, aspect ${aspect.toFixed(2)}`).toBe(true);
-          }
+
         }
       }
     }

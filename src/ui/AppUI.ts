@@ -189,7 +189,7 @@ export class AppUI {
       this.toggleDrawer();
     };
     const live = el('button', 'live-btn', `${svg(KEYS_ICON, 17)}<span>Play live</span>`);
-    live.title = 'Play a MIDI keyboard or the computer keyboard, and the robot plays it (K)';
+    live.title = 'Play a MIDI keyboard or the computer keyboard, and Aurel plays it (K)';
     live.onclick = (e) => {
       e.stopPropagation();
       this.livePanel.toggle(true);
@@ -385,7 +385,7 @@ export class AppUI {
     this.title.dataset.key = key;
     this.title.classList.toggle('busy', !!ld);
     this.title.innerHTML = `<div class="eyebrow">Aurel · ${escapeHtml(p.artist)}${year ? ` · ${year}` : ''}</div><button class="name" title="Choose another piece (O)">${escapeHtml(p.title)}<span class="chev" aria-hidden="true">${svg('<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>', 18)}</span></button>${
-      approx ? `<div class="note">${approx} note${approx === 1 ? '' : 's'} approximated (beyond the robot's reach)</div>` : ''
+      approx ? `<div class="note">${approx} note${approx === 1 ? '' : 's'} approximated (beyond Aurel's reach)</div>` : ''
     }${next}`;
     (this.title.querySelector('.name') as HTMLButtonElement).onclick = () => this.library.toggle(true);
   }

@@ -205,6 +205,32 @@ export class Environment {
     addPanel(WINDOW.w, wy0 - FLOOR_Y, (wy0 + FLOOR_Y) / 2, WINDOW.z);
     addPanel(WINDOW.w, FLOOR_Y + H - wy1, (wy1 + FLOOR_Y + H) / 2, WINDOW.z);
     this.root.add(lw);
+
+    // A lived-in apartment: a rug, a piano bench, books and a houseplant.
+    const wood = new THREE.MeshStandardMaterial({ color: 0x68432d, roughness: 0.8 });
+    const fabric = new THREE.MeshStandardMaterial({ color: 0x9b6552, roughness: 1 });
+    const leaf = new THREE.MeshStandardMaterial({ color: 0x49654a, roughness: 1, side: THREE.DoubleSide });
+    const box = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; this.root.add(m); return m;
+    };
+    box(1.9, 0.008, 1.35, 0, FLOOR_Y + 0.006, 0.75, fabric);
+    // The seat is just beneath the cat and clear of the keyboard.
+    box(0.94, 0.075, 0.42, 0, -0.17, 0.58, wood);
+    box(0.86, 0.035, 0.36, 0, -0.12, 0.58, fabric);
+    for (const x of [-0.39, 0.39]) for (const z of [0.43, 0.73]) box(0.05, 0.51, 0.05, x, -0.46, z, wood);
+    // A low shelf with a few coloured books on the back wall.
+    box(0.72, 0.045, 0.18, 1.45, 0.55, -0.58, wood);
+    const bookColors = [0x9c5e47, 0x5f7469, 0xc29d69, 0x605467, 0x9a7858];
+    bookColors.forEach((c, i) => box(0.055, 0.19 + i % 2 * 0.035, 0.12, 1.19 + i * 0.065, 0.67, -0.58, new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 })));
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.07, 0.18, 18), new THREE.MeshStandardMaterial({ color: 0xa9644b, roughness: 0.95 }));
+    pot.position.set(1.55, FLOOR_Y + 0.09, 0.03); this.root.add(pot);
+    for (let i = 0; i < 7; i++) {
+      const angle = i * Math.PI * 2 / 7;
+      const l = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), leaf);
+      l.position.set(1.55 + Math.cos(angle) * 0.075, FLOOR_Y + 0.27 + (i % 3) * 0.035, 0.03 + Math.sin(angle) * 0.075);
+      l.scale.set(0.037, 0.14, 0.055); l.rotation.z = Math.cos(angle) * 0.6; l.rotation.x = Math.sin(angle) * 0.6; this.root.add(l);
+    }
     // the bright window (seen only in reflections and at the edge of frame)
     const glass = new THREE.Mesh(
       new THREE.PlaneGeometry(WINDOW.w, WINDOW.h),
