@@ -1,5 +1,5 @@
 // The panel while playing live: what the player is playing on, how far behind
-// the robot follows, whether the piano sounds at once or with the robot, the
+// Aurel follows, whether the piano sounds at once or with the robot, the
 // camera, and a small keyboard that shows the computer keys' layout, lights
 // up with whatever is held, and can itself be played (touch screens).
 import type { App } from '../app/App';
@@ -118,8 +118,8 @@ export class LivePanel {
       this.app.live?.setDelay(parseFloat(range.value));
       this.sync();
     };
-    delay.title = 'How far behind you the robot plays: longer gives it more time to see what is coming';
-    delay.append(el('span', '', 'Robot follows'), range, this.delayVal);
+    delay.title = 'How far behind you Aurel plays: longer gives it more time to see what is coming';
+    delay.append(el('span', '', 'Aurel follows'), range, this.delayVal);
     const hear = el('label', 'ph-toggle');
     const sw = el('input', 'switch') as HTMLInputElement;
     sw.type = 'checkbox';
@@ -128,7 +128,7 @@ export class LivePanel {
       this.app.liveSettings.hearAtOnce = sw.checked;
       if (this.app.live) this.app.live.settings.hearAtOnce = sw.checked;
     };
-    hear.title = 'Off: the piano sounds as the robot plays it. On: you hear yourself at once and the robot follows.';
+    hear.title = 'Off: the piano sounds as Aurel plays it. On: you hear yourself at once and Aurel follows.';
     hear.append(sw, el('span', '', 'Hear my playing at once'));
     const cams = el('div', 'group cams');
     for (const [m, label] of CAMS) {

@@ -198,14 +198,12 @@ const SHOTS: Shot[] = [
     scale: 'medium',
     fit: (f) => (f.first ? 10 : -1),
     frame(ctx, t, s) {
-      // the opening: low from the treble end, looking down the keyboard
-      // toward the window, so the hands are lit from behind; a slow push in on
-      // a fairly long lens with the keys falling away into soft focus
+      // Introduce the cat and the apartment before the closer piano shots.
       const u = ease((t - s.a) / (s.b - s.a));
       const c = subject(ctx, 'both', t, s, 0.4);
-      const target = V(c.x - 0.03, 0.03, -0.04);
-      // focus stays on the nearer (right) hand: the far one softens with the keys
-      return state(around(target, 1.22, lerp(1.05, 0.84, u), lerp(0.2, 0.155, u)), target, lerp(50, 60, u), 4, ctx.tip('R', t), -0.008);
+      const target = V(c.x, 0.12, 0.24);
+      const pos = V(c.x + 1.25, 0.88, 1.65);
+      return state(pos, target, lerp(30, 34, u), 8, target);
     },
   },
   {
